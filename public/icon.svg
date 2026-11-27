@@ -1,0 +1,16 @@
+<svg width="445" height="164" viewBox="108 48 445 164" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Compass logo</title>
+  <desc>A circular compass icon with a tilted two-tone needle next to the wordmark Compass and the tagline Plan, track, ship.</desc>
+  <circle cx="190" cy="130" r="74" fill="none" stroke="#185FA5" stroke-width="7" />
+  <line x1="190" y1="56" x2="190" y2="72" stroke="#185FA5" stroke-width="5" stroke-linecap="round" />
+  <line x1="190" y1="188" x2="190" y2="204" stroke="#185FA5" stroke-width="5" stroke-linecap="round" />
+  <line x1="116" y1="130" x2="132" y2="130" stroke="#185FA5" stroke-width="5" stroke-linecap="round" />
+  <line x1="248" y1="130" x2="264" y2="130" stroke="#185FA5" stroke-width="5" stroke-linecap="round" />
+  <g transform="rotate(45 190 130)">
+    <polygon points="190,78 177,130 203,130" fill="#D85A30" />
+    <polygon points="190,182 177,130 203,130" fill="#185FA5" />
+  </g>
+  <circle cx="190" cy="130" r="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="2.5" />
+  <text x="296" y="138" style="font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 52px; font-weight: 600; fill: #0b0b0b; letter-spacing: 0.5px;">Compass</text>
+  <text x="299" y="170" style="font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; font-weight: 500; fill: #52514e; letter-spacing: 3px;">PLAN. TRACK. SHIP.</text>
+</svg>
