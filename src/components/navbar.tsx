@@ -30,11 +30,11 @@ export const Navbar = () => {
   const { title, description } = pathnameMap[pathnameKey] || defaultMap;
 
   return (
-    <header className="sticky top-0 z-20 border-b border-white/70 bg-white/55 shadow-sm shadow-slate-900/[0.02] backdrop-blur-xl">
+    <header className="sticky top-0 z-20 border-b border-white/80 bg-white/15 shadow-sm shadow-slate-900/[0.02] backdrop-blur-[2px]">
       <nav className="mx-auto flex h-16 max-w-screen-2xl items-center justify-between px-6 sm:px-8">
         <div className="hidden flex-col lg:flex">
           <h1 className="text-lg font-bold tracking-tight text-slate-900">{title}</h1>
-          <p className="text-xs text-slate-500">{description}</p>
+          <p className="text-xs text-slate-600">{description}</p>
         </div>
 
         <MobileSidebar />
