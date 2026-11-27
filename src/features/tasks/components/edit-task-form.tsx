@@ -1,13 +1,13 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Check, CheckSquare, Loader2, Pencil } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { DatePicker } from '@/components/date-picker';
-import { DottedSeparator } from '@/components/dotted-separator';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -26,7 +26,7 @@ interface EditTaskFormProps {
 }
 
 export const EditTaskForm = ({ onCancel, memberOptions, projectOptions, initialValues }: EditTaskFormProps) => {
-  const { mutate: createTask, isPending } = useUpdateTask();
+  const { mutate: updateTask, isPending } = useUpdateTask();
 
   const editTaskForm = useForm<z.infer<typeof createTaskSchema>>({
     resolver: zodResolver(createTaskSchema.omit({ workspaceId: true, description: true })),
@@ -37,7 +37,7 @@ export const EditTaskForm = ({ onCancel, memberOptions, projectOptions, initialV
   });
 
   const onSubmit = (values: z.infer<typeof createTaskSchema>) => {
-    createTask(
+    updateTask(
       {
         json: values,
         param: { taskId: initialValues.$id },
@@ -51,79 +51,71 @@ export const EditTaskForm = ({ onCancel, memberOptions, projectOptions, initialV
   };
 
   return (
-    <Card className="size-full border-none shadow-none">
-      <CardHeader className="flex p-7">
-        <CardTitle className="text-xl font-bold">Edit a task</CardTitle>
+    <Card className="size-full overflow-hidden rounded-2xl border-none bg-transparent shadow-none backdrop-blur-none">
+      <div className="h-1.5 w-full bg-gradient-to-r from-[#185FA5] via-blue-500 to-[#D85A30]" />
+
+      <CardHeader className="flex flex-row items-center gap-3.5 px-7 pb-5 pt-6">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-orange-500/15 text-[#D85A30] ring-1 ring-white/80">
+          <Pencil className="size-5" />
+        </div>
+        <div className="space-y-0.5 pr-6">
+          <CardTitle className="text-xl font-bold tracking-tight text-slate-900">
+            Edit task
+          </CardTitle>
+          <CardDescription className="text-xs text-slate-600">
+            Update task details, status, assignee, or schedule
+          </CardDescription>
+        </div>
       </CardHeader>
 
-      <div className="px-7">
-        <DottedSeparator />
-      </div>
+      <div className="mx-7 h-px bg-slate-200/60" />
 
-      <CardContent className="p-7">
+      <CardContent className="p-7 pt-6">
         <Form {...editTaskForm}>
-          <form onSubmit={editTaskForm.handleSubmit(onSubmit)}>
-            <div className="flex flex-col gap-y-4">
-              <FormField
-                disabled={isPending}
-                control={editTaskForm.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Task Name</FormLabel>
+          <form onSubmit={editTaskForm.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              disabled={isPending}
+              control={editTaskForm.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem className="space-y-1.5">
+                  <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                    Task Name
+                  </FormLabel>
 
-                    <FormControl>
-                      <Input {...field} type="text" placeholder="Enter task name" />
-                    </FormControl>
+                  <FormControl>
+                    <div className="relative">
+                      <CheckSquare className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+                      <Input
+                        {...field}
+                        type="text"
+                        placeholder="Enter task name"
+                        className="h-10 rounded-xl border-white/80 bg-white/55 pl-10 pr-4 text-sm text-slate-900 shadow-sm backdrop-blur-sm transition-all placeholder:text-slate-400 hover:border-white hover:bg-white/75 focus:bg-white/90 focus-visible:border-blue-600 focus-visible:ring-4 focus-visible:ring-blue-600/10"
+                      />
+                    </div>
+                  </FormControl>
 
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  <FormMessage className="text-xs" />
+                </FormItem>
+              )}
+            />
 
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 disabled={isPending}
                 control={editTaskForm.control}
                 name="dueDate"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Due Date</FormLabel>
+                  <FormItem className="space-y-1.5">
+                    <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                      Due Date
+                    </FormLabel>
 
                     <FormControl>
                       <DatePicker {...field} disabled={isPending} placeholder="Select due date" />
                     </FormControl>
 
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                disabled={isPending}
-                control={editTaskForm.control}
-                name="assigneeId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Assignee</FormLabel>
-
-                    <Select disabled={isPending} defaultValue={field.value} value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger>{field.value ? <SelectValue placeholder="Select assignee" /> : 'Select assignee'}</SelectTrigger>
-                      </FormControl>
-
-                      <FormMessage />
-
-                      <SelectContent>
-                        {memberOptions.map((member) => (
-                          <SelectItem key={member.id} value={member.id}>
-                            <div className="flex items-center gap-x-2">
-                              <MemberAvatar className="size-6" name={member.name} />
-                              {member.name}
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormMessage className="text-xs" />
                   </FormItem>
                 )}
               />
@@ -133,22 +125,95 @@ export const EditTaskForm = ({ onCancel, memberOptions, projectOptions, initialV
                 control={editTaskForm.control}
                 name="status"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Status</FormLabel>
+                  <FormItem className="space-y-1.5">
+                    <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                      Status
+                    </FormLabel>
 
                     <Select disabled={isPending} defaultValue={field.value} value={field.value} onValueChange={field.onChange}>
                       <FormControl>
-                        <SelectTrigger>{field.value ? <SelectValue placeholder="Select status" /> : 'Select status'}</SelectTrigger>
+                        <SelectTrigger className="h-10 rounded-xl border-white/80 bg-white/55 px-3.5 text-sm shadow-sm backdrop-blur-sm transition-all hover:border-white hover:bg-white/80 focus:ring-2 focus:ring-blue-600/15">
+                          {field.value ? (
+                            <SelectValue placeholder="Select status" />
+                          ) : (
+                            <span className="text-slate-400">Select status</span>
+                          )}
+                        </SelectTrigger>
                       </FormControl>
 
-                      <FormMessage />
+                      <FormMessage className="text-xs" />
 
-                      <SelectContent>
-                        <SelectItem value={TaskStatus.BACKLOG}>Backlog</SelectItem>
-                        <SelectItem value={TaskStatus.IN_PROGRESS}>In Progress</SelectItem>
-                        <SelectItem value={TaskStatus.IN_REVIEW}>In Review</SelectItem>
-                        <SelectItem value={TaskStatus.TODO}>Todo</SelectItem>
-                        <SelectItem value={TaskStatus.DONE}>Done</SelectItem>
+                      <SelectContent className="rounded-xl border-white/80 bg-white/90 shadow-xl backdrop-blur-xl">
+                        <SelectItem value={TaskStatus.BACKLOG} className="cursor-pointer rounded-lg">
+                          <span className="flex items-center gap-2">
+                            <span className="size-2 rounded-full bg-pink-500" />
+                            Backlog
+                          </span>
+                        </SelectItem>
+                        <SelectItem value={TaskStatus.TODO} className="cursor-pointer rounded-lg">
+                          <span className="flex items-center gap-2">
+                            <span className="size-2 rounded-full bg-red-500" />
+                            Todo
+                          </span>
+                        </SelectItem>
+                        <SelectItem value={TaskStatus.IN_PROGRESS} className="cursor-pointer rounded-lg">
+                          <span className="flex items-center gap-2">
+                            <span className="size-2 rounded-full bg-amber-500" />
+                            In Progress
+                          </span>
+                        </SelectItem>
+                        <SelectItem value={TaskStatus.IN_REVIEW} className="cursor-pointer rounded-lg">
+                          <span className="flex items-center gap-2">
+                            <span className="size-2 rounded-full bg-blue-500" />
+                            In Review
+                          </span>
+                        </SelectItem>
+                        <SelectItem value={TaskStatus.DONE} className="cursor-pointer rounded-lg">
+                          <span className="flex items-center gap-2">
+                            <span className="size-2 rounded-full bg-emerald-500" />
+                            Done
+                          </span>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                disabled={isPending}
+                control={editTaskForm.control}
+                name="assigneeId"
+                render={({ field }) => (
+                  <FormItem className="space-y-1.5">
+                    <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                      Assignee
+                    </FormLabel>
+
+                    <Select disabled={isPending} defaultValue={field.value} value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="h-10 rounded-xl border-white/80 bg-white/55 px-3.5 text-sm shadow-sm backdrop-blur-sm transition-all hover:border-white hover:bg-white/80 focus:ring-2 focus:ring-blue-600/15">
+                          {field.value ? (
+                            <SelectValue placeholder="Select assignee" />
+                          ) : (
+                            <span className="text-slate-400">Select assignee</span>
+                          )}
+                        </SelectTrigger>
+                      </FormControl>
+
+                      <FormMessage className="text-xs" />
+
+                      <SelectContent className="rounded-xl border-white/80 bg-white/90 shadow-xl backdrop-blur-xl">
+                        {memberOptions.map((member) => (
+                          <SelectItem key={member.id} value={member.id} className="cursor-pointer rounded-lg">
+                            <div className="flex items-center gap-x-2">
+                              <MemberAvatar className="size-5" name={member.name} />
+                              <span className="truncate">{member.name}</span>
+                            </div>
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </FormItem>
@@ -160,22 +225,30 @@ export const EditTaskForm = ({ onCancel, memberOptions, projectOptions, initialV
                 control={editTaskForm.control}
                 name="projectId"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Project</FormLabel>
+                  <FormItem className="space-y-1.5">
+                    <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                      Project
+                    </FormLabel>
 
                     <Select disabled={isPending} defaultValue={field.value} value={field.value} onValueChange={field.onChange}>
                       <FormControl>
-                        <SelectTrigger>{field.value ? <SelectValue placeholder="Select project" /> : 'Select project'}</SelectTrigger>
+                        <SelectTrigger className="h-10 rounded-xl border-white/80 bg-white/55 px-3.5 text-sm shadow-sm backdrop-blur-sm transition-all hover:border-white hover:bg-white/80 focus:ring-2 focus:ring-blue-600/15">
+                          {field.value ? (
+                            <SelectValue placeholder="Select project" />
+                          ) : (
+                            <span className="text-slate-400">Select project</span>
+                          )}
+                        </SelectTrigger>
                       </FormControl>
 
-                      <FormMessage />
+                      <FormMessage className="text-xs" />
 
-                      <SelectContent>
+                      <SelectContent className="rounded-xl border-white/80 bg-white/90 shadow-xl backdrop-blur-xl">
                         {projectOptions.map((project) => (
-                          <SelectItem key={project.id} value={project.id}>
+                          <SelectItem key={project.id} value={project.id} className="cursor-pointer rounded-lg">
                             <div className="flex items-center gap-x-2">
-                              <ProjectAvatar className="size-6" name={project.name} image={project.imageUrl} />
-                              {project.name}
+                              <ProjectAvatar className="size-5 rounded" name={project.name} image={project.imageUrl} />
+                              <span className="truncate">{project.name}</span>
                             </div>
                           </SelectItem>
                         ))}
@@ -186,24 +259,36 @@ export const EditTaskForm = ({ onCancel, memberOptions, projectOptions, initialV
               />
             </div>
 
-            <DottedSeparator className="py-7" />
-
-            <FormMessage />
-
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-200/60 pt-5">
               <Button
                 disabled={isPending}
                 type="button"
-                size="lg"
                 variant="secondary"
                 onClick={onCancel}
-                className={cn(!onCancel && 'invisible')}
+                className={cn(
+                  'h-10 rounded-xl border-white/80 bg-white/60 px-5 text-xs font-semibold text-slate-700 shadow-sm hover:border-white hover:bg-white/90',
+                  !onCancel && 'hidden',
+                )}
               >
                 Cancel
               </Button>
 
-              <Button disabled={isPending} type="submit" size="lg">
-                Save Changes
+              <Button
+                disabled={isPending}
+                type="submit"
+                className="group h-10 rounded-xl border-none bg-gradient-to-r from-[#185FA5] to-blue-600 px-5 text-xs font-semibold text-white shadow-md shadow-blue-600/20 transition-all hover:from-blue-700 hover:to-blue-600"
+              >
+                {isPending ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Check className="size-3.5" />
+                    Save Changes
+                  </>
+                )}
               </Button>
             </div>
           </form>

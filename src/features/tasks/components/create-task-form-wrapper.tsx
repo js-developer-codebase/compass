@@ -34,9 +34,11 @@ export const CreateTaskFormWrapper = ({ initialStatus, onCancel }: CreateTaskFor
 
   if (isLoading) {
     return (
-      <Card className="h-[714px] w-full border-none shadow-none">
-        <CardContent className="flex h-full items-center justify-center">
-          <Loader2 className="size-5 animate-spin text-muted-foreground" />
+      <Card className="h-[380px] w-full border-none bg-transparent shadow-none backdrop-blur-none">
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#185FA5] via-blue-500 to-[#D85A30]" />
+        <CardContent className="flex h-full flex-col items-center justify-center gap-2">
+          <Loader2 className="size-6 animate-spin text-[#185FA5]" />
+          <p className="text-xs font-medium text-slate-500">Loading workspace options...</p>
         </CardContent>
       </Card>
     );

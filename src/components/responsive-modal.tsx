@@ -18,7 +18,7 @@ export const ResponsiveModal = ({ children, title, description, open, onOpenChan
   if (isDesktop) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="hide-scrollbar max-h-[85vh] w-full overflow-y-auto border-none p-0 sm:max-w-lg">
+        <DialogContent className="hide-scrollbar max-h-[88vh] w-full overflow-y-auto border-white/80 bg-white/75 p-0 backdrop-blur-xl sm:max-w-lg sm:rounded-2xl">
           <VisuallyHidden.Root>
             <DialogTitle>{title}</DialogTitle>
 
