@@ -1,6 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
-import { ID, Query } from 'node-appwrite';
+import { ID, type Models, Query } from 'node-appwrite';
 import { z } from 'zod';
 
 import { DATABASE_ID, IMAGES_BUCKET_ID, MEMBERS_ID, PROJECTS_ID, TASKS_ID } from '@/config/db';
@@ -211,7 +211,12 @@ const app = new Hono()
       const errorMessage = error instanceof Error ? error.message : String(error);
 
       if (errorMessage.includes('position')) {
-        const task = (await databases.createDocument(DATABASE_ID, TASKS_ID, ID.unique(), basePayload)) as Task;
+        const task = await databases.createDocument<Task>(
+          DATABASE_ID,
+          TASKS_ID,
+          ID.unique(),
+          basePayload as unknown as Omit<Task, keyof Models.Document>,
+        );
 
         return ctx.json({
           data: {
