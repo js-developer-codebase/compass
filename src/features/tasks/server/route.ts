@@ -88,7 +88,7 @@ const app = new Hono()
 
       const populatedTasks: PopulatedTask[] = [];
 
-      for (const task of tasks.documents) {
+      for (const [index, task] of tasks.documents.entries()) {
         const project = projects.documents.find((project) => project.$id === task.projectId);
         const assignee = assignees.find((assignee) => assignee.$id === task.assigneeId);
 
@@ -103,6 +103,7 @@ const app = new Hono()
 
         populatedTasks.push({
           ...task,
+          position: typeof task.position === 'number' ? task.position : (index + 1) * 1000,
           project: {
             ...project,
             imageUrl,
@@ -152,6 +153,7 @@ const app = new Hono()
 
     const populatedTask: PopulatedTask = {
       ...task,
+      position: typeof task.position === 'number' ? task.position : 1000,
       project,
       assignee,
     };
@@ -164,7 +166,7 @@ const app = new Hono()
     const user = ctx.get('user');
     const databases = ctx.get('databases');
 
-    const { name, status, workspaceId, projectId, dueDate, assigneeId } = ctx.req.valid('json');
+    const { name, status, workspaceId, projectId, dueDate, assigneeId, description } = ctx.req.valid('json');
 
     const member = await getMember({
       databases,
@@ -176,26 +178,51 @@ const app = new Hono()
       return ctx.json({ error: 'Unauthorized.' }, 401);
     }
 
-    const highestPositionTask = await databases.listDocuments(DATABASE_ID, TASKS_ID, [
-      Query.equal('status', status),
-      Query.equal('workspaceId', workspaceId),
-      Query.orderAsc('position'),
-      Query.limit(1),
-    ]);
-
-    const newPosition = highestPositionTask.documents.length > 0 ? highestPositionTask.documents[0].position + 1000 : 1000;
-
-    const task = await databases.createDocument<Task>(DATABASE_ID, TASKS_ID, ID.unique(), {
+    const basePayload = {
       name,
       status,
       workspaceId,
       projectId,
       dueDate: dueDate.toISOString(),
       assigneeId,
-      position: newPosition,
-    });
+      ...(description ? { description } : {}),
+    };
 
-    return ctx.json({ data: task });
+    try {
+      const highestPositionTask = await databases.listDocuments(DATABASE_ID, TASKS_ID, [
+        Query.equal('status', status),
+        Query.equal('workspaceId', workspaceId),
+        Query.orderAsc('position'),
+        Query.limit(1),
+      ]);
+
+      const newPosition =
+        highestPositionTask.documents.length > 0 && typeof highestPositionTask.documents[0].position === 'number'
+          ? highestPositionTask.documents[0].position + 1000
+          : 1000;
+
+      const task = await databases.createDocument<Task>(DATABASE_ID, TASKS_ID, ID.unique(), {
+        ...basePayload,
+        position: newPosition,
+      });
+
+      return ctx.json({ data: task });
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+
+      if (errorMessage.includes('position')) {
+        const task = await databases.createDocument<Task>(DATABASE_ID, TASKS_ID, ID.unique(), basePayload);
+
+        return ctx.json({
+          data: {
+            ...task,
+            position: 1000,
+          },
+        });
+      }
+
+      throw error;
+    }
   })
   .patch('/:taskId', sessionMiddleware, zValidator('json', createTaskSchema.partial()), async (ctx) => {
     const user = ctx.get('user');
@@ -276,7 +303,17 @@ const app = new Hono()
         tasks.map(async (task: { $id: any; status: any; position: any }) => {
           const { $id, status, position } = task;
 
-          return databases.updateDocument<Task>(DATABASE_ID, TASKS_ID, $id, { status, position });
+          try {
+            return await databases.updateDocument<Task>(DATABASE_ID, TASKS_ID, $id, { status, position });
+          } catch (error: unknown) {
+            const errorMessage = error instanceof Error ? error.message : String(error);
+
+            if (errorMessage.includes('position')) {
+              return await databases.updateDocument<Task>(DATABASE_ID, TASKS_ID, $id, { status });
+            }
+
+            throw error;
+          }
         }),
       );
 

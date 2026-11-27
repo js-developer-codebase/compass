@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { MemberAvatar } from '@/features/members/components/member-avatar';
 import { ProjectAvatar } from '@/features/projects/components/project-avatar';
 import { useCreateTask } from '@/features/tasks/api/use-create-task';
@@ -73,14 +74,14 @@ export const CreateTaskForm = ({ initialStatus, onCancel, memberOptions, project
             Create a new task
           </CardTitle>
           <CardDescription className="text-xs text-slate-600">
-            Assign ownership, set a due date, and track progress
+            Assign ownership, set a due date, and add task details
           </CardDescription>
         </div>
       </CardHeader>
 
       <div className="mx-7 h-px bg-slate-200/60" />
 
-      <CardContent className="p-7 pt-6">
+      <CardContent className="p-7 pt-5">
         <Form {...createTaskForm}>
           <form onSubmit={createTaskForm.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
@@ -269,7 +270,32 @@ export const CreateTaskForm = ({ initialStatus, onCancel, memberOptions, project
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-200/60 pt-5">
+            <FormField
+              disabled={isPending}
+              control={createTaskForm.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem className="space-y-1.5">
+                  <FormLabel className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                    Task Details / Description{' '}
+                    <span className="font-normal normal-case text-slate-400">(optional)</span>
+                  </FormLabel>
+
+                  <FormControl>
+                    <Textarea
+                      {...field}
+                      rows={3}
+                      placeholder="Add context, acceptance criteria, or notes for this task..."
+                      className="resize-none rounded-xl border-white/80 bg-white/55 px-3.5 py-2.5 text-sm text-slate-900 shadow-sm backdrop-blur-sm transition-all placeholder:text-slate-400 hover:border-white hover:bg-white/75 focus:bg-white/90 focus-visible:border-blue-600 focus-visible:ring-4 focus-visible:ring-blue-600/10"
+                    />
+                  </FormControl>
+
+                  <FormMessage className="text-xs" />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-200/60 pt-4">
               <Button
                 disabled={isPending}
                 type="button"
